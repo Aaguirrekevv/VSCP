@@ -15,16 +15,16 @@ router.get('/', async (req, res) => {
 
 // POST: Agregar un nuevo producto 
 router.post('/', async (req, res) => {
-    const { nombre, descripcion, precio, stock, categoria } = req.body;
+    const { nombre, descripcion, precio, stock, categoria, imagen_url } = req.body;
 
     // Validación humana
-    if (!nombre || precio === undefined) {
-        return res.status(400).json({ error: "Faltan datos obligatorios (nombre o precio)" });
+    if (!nombre || precio === undefined || !imagen_url) {
+        return res.status(400).json({ error: "Faltan datos obligatorios (nombre, precio o imagen)" });
     }
 
     try {
-        const query = 'INSERT INTO catalogo (nombre, descripcion, precio, stock, categoria) VALUES ($1, $2, $3, $4, $5) RETURNING *';
-        const valores = [nombre, descripcion, precio, stock, categoria];
+        const query = 'INSERT INTO catalogo (nombre, descripcion, precio, stock, categoria, imagen_url) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *';
+        const valores = [nombre, descripcion, precio, stock, categoria, imagen_url];
         
         const nuevoProducto = await pool.query(query, valores);
         res.status(201).json(nuevoProducto.rows[0]);
